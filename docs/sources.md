@@ -62,7 +62,7 @@ Saving to the Internet Archive is the default. Sites go down, and one place is e
 | Our own data                                                                          | Regular full copies (planned)                                                                                                              |
 | Sites that forbid copying                                                             | Never. Link only                                                                                                                           |
 
-- Each upload is one item named `openancestry-<document ID>` with the subject `openancestry`, so one search at archive.org lists them all, even without our site. It has title, place, years, archive reference, licence and source address.
+- Each upload is one item with a readable name that ends in the document ID, such as `parish-register-exempelby-1881-1885-dcghap7feno`, and the subjects `openancestry` and the document ID, so one search at archive.org lists them all, even without our site. It has title, place, years, archive reference, licence and source address.
 - Uploads run through the `ia` command line tool. The file type is set at the first upload and can't be changed later.
 - Trial uploads go to the test collection, which is emptied after about 30 days.
 - The uploader's e-mail address is visible on every item.
