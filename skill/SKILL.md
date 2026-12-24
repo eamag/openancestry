@@ -232,7 +232,7 @@ The Internet Archive refuses uploads that look like spam, and a new account that
 - **Describe it like a librarian:** what the book is, place, years, archive and number, who made the scans and who allowed the copy, in full sentences and in the language of the book or English.
 - **If the answer says "appears to be spam", stop all uploads at once.** Don't retry, rename the upload or use another account: that can get the account locked. Write a message for the person to send to info@archive.org from the address of their account, with the whole error text, what the scans are, how many, and who gave permission. Go on after the reply. Publishing records here doesn't have to wait for it.
 
-1. Settle the book's name (see "Naming a book") and publish the document record first. The answer holds its ID, for example `dcghap7feno`. Then name the upload so that people can read it: what it is, place, years, and the ID at the end, in small Latin letters, digits and dashes, at most 80 characters. For example `parish-register-exempelby-1881-1885-dcghap7feno`. It can't be changed later.
+1. Settle the book's name (see "Naming a book") and publish the document record first. The answer holds its ID, for example `dcghap7feno`. Then name the upload so that people can read it: `openancestry`, what it is, place, years, and the ID at the end, in small Latin letters, digits and dashes, at most 80 characters. For example `openancestry-parish-register-exempelby-1881-1885-dcghap7feno`. It can't be changed later.
 2. Look whether it is there already: `ia search 'subject:<document ID>'`, and the `sources` of the document here.
 3. Upload. Always give the subjects `openancestry` and the document ID, so that everything can be found again:
 
