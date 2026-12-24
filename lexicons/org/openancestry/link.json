@@ -1,0 +1,65 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.link",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A conclusion about two people named in sources.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["a", "b", "relation", "because", "createdAt"],
+        "properties": {
+          "a": {
+            "type": "string",
+            "description": "Mention address, see docs/records.md.",
+            "maxLength": 300
+          },
+          "b": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "relation": {
+            "type": "string",
+            "maxLength": 32,
+            "knownValues": ["same", "different", "parent-of", "spouse-of"]
+          },
+          "certainty": {
+            "type": "string",
+            "maxLength": 32,
+            "knownValues": ["likely", "possible"]
+          },
+          "because": {
+            "type": "string",
+            "description": "The reason, in plain words.",
+            "maxGraphemes": 1000,
+            "maxLength": 10000
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "description": "Mention addresses or web addresses. Never another link record.",
+            "maxLength": 30
+          },
+          "by": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#maker"
+          },
+          "session": {
+            "type": "string",
+            "description": "Same value on everything one agent published in one run, so the run can be undone.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

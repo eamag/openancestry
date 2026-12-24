@@ -1,0 +1,74 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.verdict",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Confirm, fix or reject something.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "decision", "createdAt"],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Mention address or AT address of a record.",
+            "maxLength": 2000
+          },
+          "field": {
+            "type": "string",
+            "description": "For example surname. Empty means the whole thing.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "decision": {
+            "type": "string",
+            "maxLength": 32,
+            "knownValues": ["confirm", "fix", "reject", "may-be-alive"]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 32,
+            "knownValues": [
+              "not-on-scan",
+              "misread",
+              "wrong-person",
+              "duplicate",
+              "spam",
+              "other-evidence"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "description": "The corrected value.",
+            "maxGraphemes": 300,
+            "maxLength": 3000
+          },
+          "checkedScan": {
+            "type": "boolean",
+            "description": "True if the scan itself was looked at."
+          },
+          "note": {
+            "type": "string",
+            "maxGraphemes": 500,
+            "maxLength": 5000
+          },
+          "by": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#maker"
+          },
+          "session": {
+            "type": "string",
+            "description": "Same value on everything one agent published in one run, so the run can be undone.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

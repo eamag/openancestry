@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Search engines: results of a search and personal pages are not worth listing.
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: YandexBot
+User-agent: DuckDuckBot
+User-agent: Applebot
+Disallow: /search
+Disallow: /run/
+Disallow: /connect
+Disallow: /account
+Disallow: /api/search
+Disallow: /api/open
+
+Sitemap: https://openancestry.org/sitemap.xml

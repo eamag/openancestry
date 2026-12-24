@@ -1,0 +1,119 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.document",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "One book, file, film, dataset or other source.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["title", "archive", "reference", "sources", "createdAt"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxGraphemes": 300,
+            "maxLength": 3000
+          },
+          "archive": {
+            "type": "string",
+            "description": "Archive or site that holds it, with its official short code if it has one.",
+            "maxGraphemes": 100,
+            "maxLength": 1000
+          },
+          "reference": {
+            "type": "string",
+            "description": "The archive's own reference.",
+            "maxGraphemes": 200,
+            "maxLength": 2000
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxGraphemes": 200,
+              "maxLength": 2000
+            },
+            "description": "Other names and references for the same document.",
+            "maxLength": 100
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 32,
+            "knownValues": [
+              "book",
+              "file",
+              "film",
+              "census",
+              "list",
+              "dataset",
+              "newspaper",
+              "gravestone",
+              "letter",
+              "photo"
+            ]
+          },
+          "recordKinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxGraphemes": 32,
+              "maxLength": 320
+            },
+            "maxLength": 20
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2100
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2100
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "org.openancestry.defs#place"
+            },
+            "maxLength": 50
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "language"
+            },
+            "maxLength": 10
+          },
+          "pages": {
+            "type": "integer",
+            "description": "Number of page images.",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "org.openancestry.defs#source"
+            },
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "session": {
+            "type": "string",
+            "description": "Same value on everything one agent published in one run, so the run can be undone.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

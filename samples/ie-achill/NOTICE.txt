@@ -1,0 +1,8 @@
+This work includes content from records of the 1926 Census of Ireland, made available by the
+National Archives of Ireland under the Creative Commons Attribution 4.0 International (CC BY 4.0)
+licence. Please see further: https://nationalarchives.ie/search-the-1926-census-2/permission-to-reuse-census-1926/
+
+Changes: the search transcripts were reformatted into JSON records, only the townlands Dooniver and
+Belfarsad were kept, and names and details of people who may be alive were removed.
+Occupation and birthplace are the National Archives' standardised values, not the words written on
+the form.

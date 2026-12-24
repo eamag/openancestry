@@ -1,0 +1,82 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.emptySearch",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A search that found nothing, so nobody has to repeat it.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["where", "names", "createdAt"],
+        "properties": {
+          "where": {
+            "type": "string",
+            "description": "Web address or document ID.",
+            "maxLength": 2000
+          },
+          "pages": {
+            "type": "string",
+            "description": "For example 3-91, odd pages.",
+            "maxGraphemes": 200,
+            "maxLength": 2000
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxGraphemes": 200,
+              "maxLength": 2000
+            },
+            "description": "Every spelling tried.",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2100
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2100
+          },
+          "place": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#place"
+          },
+          "method": {
+            "type": "string",
+            "maxGraphemes": 300,
+            "maxLength": 3000
+          },
+          "by": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#maker"
+          },
+          "session": {
+            "type": "string",
+            "description": "Same value on everything one agent published in one run, so the run can be undone.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "born": {
+            "type": "integer",
+            "description": "Rough birth year of the person searched for.",
+            "minimum": 1000,
+            "maximum": 2100
+          },
+          "died": {
+            "type": "boolean",
+            "description": "True if this person is known to have died."
+          }
+        }
+      }
+    }
+  }
+}

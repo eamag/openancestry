@@ -1,0 +1,5 @@
+# `bun fmt` needs no settings: its defaults are the project's style.
+
+[lint.rules]
+# Database rows and outside JSON are typed `any` on purpose.
+"@typescript-eslint/no-explicit-any" = "off"

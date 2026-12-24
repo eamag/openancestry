@@ -1,0 +1,70 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.reading",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Everything written on one page, or a batch of entries copied from an open index.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["document", "page", "entries", "reader", "createdAt"],
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "Document ID, see docs/records.md.",
+            "maxLength": 32
+          },
+          "page": {
+            "type": "integer",
+            "description": "Position of the page image, starting at 1. 0 if the source has no page images.",
+            "minimum": 0
+          },
+          "pageLabel": {
+            "type": "string",
+            "description": "Page number as printed or stamped.",
+            "maxGraphemes": 50,
+            "maxLength": 500
+          },
+          "image": {
+            "type": "string",
+            "description": "Address of the page image.",
+            "format": "uri"
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "True if every entry on the page is included."
+          },
+          "note": {
+            "type": "string",
+            "description": "Only for a page without entries: what it is, such as cover, blank or test chart.",
+            "maxGraphemes": 300,
+            "maxLength": 3000
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "org.openancestry.defs#entry"
+            },
+            "maxLength": 500
+          },
+          "reader": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#maker"
+          },
+          "session": {
+            "type": "string",
+            "description": "Same value on everything one agent published in one run, so the run can be undone.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

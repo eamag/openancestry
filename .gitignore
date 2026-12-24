@@ -1,0 +1,11 @@
+node_modules/
+local/
+samples/*/raw/
+*.sqlite
+*.sqlite-*
+.env
+.DS_Store
+.wrangler/
+.svelte-kit/
+.dev.vars
+.cloudflare/

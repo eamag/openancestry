@@ -1,0 +1,43 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.comment",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Discussion on any record, person, page or place.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "text", "createdAt"],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "text": {
+            "type": "string",
+            "maxGraphemes": 3000,
+            "maxLength": 30000
+          },
+          "replyTo": {
+            "type": "ref",
+            "ref": "com.atproto.repo.strongRef"
+          },
+          "byAgent": {
+            "type": "boolean"
+          },
+          "session": {
+            "type": "string",
+            "description": "Same value on everything one agent published in one run, so the run can be undone.",
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

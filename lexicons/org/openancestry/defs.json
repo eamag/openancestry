@@ -1,0 +1,344 @@
+{
+  "lexicon": 1,
+  "id": "org.openancestry.defs",
+  "description": "Shared parts of the record types.",
+  "defs": {
+    "place": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Place name as written in the source.",
+          "maxGraphemes": 200,
+          "maxLength": 2000
+        },
+        "country": {
+          "type": "string",
+          "description": "Today's two-letter country code (ISO 3166-1).",
+          "minLength": 2,
+          "maxLength": 2
+        },
+        "lat": {
+          "type": "string",
+          "description": "Decimal latitude. Text, because AT Protocol has no decimals.",
+          "maxLength": 16
+        },
+        "lon": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "wikidata": {
+          "type": "string",
+          "description": "For example Q1754.",
+          "maxLength": 16
+        }
+      }
+    },
+    "date": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "asWritten": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        },
+        "iso": {
+          "type": "string",
+          "description": "Gregorian: YYYY, YYYY-MM or YYYY-MM-DD.",
+          "maxLength": 10
+        },
+        "calendar": {
+          "type": "string",
+          "description": "Calendar used in the source.",
+          "maxLength": 32,
+          "knownValues": [
+            "gregorian",
+            "julian",
+            "french-republican",
+            "hebrew",
+            "islamic"
+          ]
+        },
+        "approx": {
+          "type": "boolean",
+          "description": "True if estimated, for example from an age."
+        }
+      }
+    },
+    "name": {
+      "type": "object",
+      "required": ["asWritten"],
+      "properties": {
+        "asWritten": {
+          "type": "string",
+          "description": "Full name exactly as in the source, in its own script.",
+          "maxGraphemes": 200,
+          "maxLength": 2000
+        },
+        "given": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        },
+        "patronymic": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        },
+        "surname": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        },
+        "latin": {
+          "type": "string",
+          "description": "Full name in Latin letters, if the source uses another script.",
+          "maxGraphemes": 200,
+          "maxLength": 2000
+        }
+      }
+    },
+    "doubt": {
+      "type": "object",
+      "required": ["field", "other"],
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "For example surname, given, age.",
+          "maxGraphemes": 64,
+          "maxLength": 640
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxGraphemes": 200,
+            "maxLength": 2000
+          },
+          "description": "Other possible readings, most likely first.",
+          "maxLength": 10
+        },
+        "note": {
+          "type": "string",
+          "maxGraphemes": 300,
+          "maxLength": 3000
+        }
+      }
+    },
+    "maker": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Who read or decided this. index = copied from an existing open index.",
+          "maxLength": 32,
+          "knownValues": ["person", "model", "index"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Model name or index name. Never a private person's name.",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "where": {
+          "type": "string",
+          "description": "How to see it if it is not online: address of the archive, order number, opening rules.",
+          "maxGraphemes": 300,
+          "maxLength": 3000
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 32,
+          "knownValues": ["scan", "catalogue", "copy", "index"]
+        },
+        "rights": {
+          "type": "string",
+          "description": "Licence or rights statement, for example PDM-1.0, CC-BY-4.0, unknown.",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        },
+        "access": {
+          "type": "string",
+          "maxLength": 32,
+          "knownValues": ["open", "login", "paid", "onsite"]
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "required": ["role"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "maxLength": 32,
+          "knownValues": [
+            "child",
+            "father",
+            "mother",
+            "groom",
+            "bride",
+            "deceased",
+            "spouse",
+            "head",
+            "wife",
+            "husband",
+            "son",
+            "daughter",
+            "member",
+            "godparent",
+            "witness",
+            "informant",
+            "applicant",
+            "passenger",
+            "soldier",
+            "grandparent",
+            "other"
+          ]
+        },
+        "n": {
+          "type": "integer",
+          "description": "1, 2, 3... when a role repeats in one entry.",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "of": {
+          "type": "string",
+          "description": "Whose relative this person is, when the entry has more than one family: the other person's role, with .n if it repeats. For example groom, bride or son.2.",
+          "maxLength": 40
+        },
+        "name": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#name"
+        },
+        "withheld": {
+          "type": "boolean",
+          "description": "True if the name is left out because the person may be alive."
+        },
+        "sex": {
+          "type": "string",
+          "maxLength": 8,
+          "knownValues": ["m", "f", "u"]
+        },
+        "age": {
+          "type": "string",
+          "description": "As written.",
+          "maxGraphemes": 50,
+          "maxLength": 500
+        },
+        "birthDate": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#date"
+        },
+        "birthPlace": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#place"
+        },
+        "deathDate": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#date"
+        },
+        "residence": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#place"
+        },
+        "status": {
+          "type": "string",
+          "description": "Occupation, estate or rank as written.",
+          "maxGraphemes": 200,
+          "maxLength": 2000
+        },
+        "note": {
+          "type": "string",
+          "description": "Anything else written about this person, for example when they moved and where.",
+          "maxGraphemes": 300,
+          "maxLength": 3000
+        },
+        "doubts": {
+          "type": "array",
+          "items": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#doubt"
+          },
+          "maxLength": 20
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Entry number as written, otherwise the line number, otherwise the source's own record number.",
+          "maxGraphemes": 100,
+          "maxLength": 1000
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 32,
+          "knownValues": [
+            "birth",
+            "baptism",
+            "marriage",
+            "banns",
+            "death",
+            "burial",
+            "census",
+            "household",
+            "migration",
+            "military",
+            "social-security",
+            "land",
+            "court",
+            "other"
+          ]
+        },
+        "date": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#date"
+        },
+        "place": {
+          "type": "ref",
+          "ref": "org.openancestry.defs#place"
+        },
+        "url": {
+          "type": "string",
+          "description": "Page of this entry at the source.",
+          "format": "uri"
+        },
+        "note": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "maxLength": 5000
+        },
+        "text": {
+          "type": "string",
+          "description": "The words of the entry exactly as written. Needed if the entry can't be split into people.",
+          "maxGraphemes": 3000,
+          "maxLength": 30000
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "ref",
+            "ref": "org.openancestry.defs#person"
+          },
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

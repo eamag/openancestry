@@ -1,0 +1,55 @@
+{
+  "name": "openancestry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "lint": "bun lint --no-script",
+    "db:migrate": "cf d1 migrations apply 1e8c3b9a-6b01-4083-aa5e-dbb9e99fef59 --local",
+    "load": "bun scripts/load.ts",
+    "fill": "bun scripts/fill.ts"
+  },
+  "dependencies": {
+    "@atcute/atproto": "^5.0.0",
+    "@atcute/client": "6.0.0",
+    "@atcute/identity-resolver": "3.0.2",
+    "@atcute/lexicons": "^3.0.2",
+    "@atcute/oauth-node-client": "3.2.1",
+    "@atcute/tid": "^1.1.5",
+    "@atproto/lexicon": "^0.7.25",
+    "@better-auth/api-key": "1.7.32",
+    "@better-auth/mcp": "1.7.32",
+    "@cfworker/json-schema": "^4.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.38.1",
+    "better-auth": "1.7.32",
+    "maplibre-gl": "^6.23.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@sveltejs/adapter-cloudflare": "^10.1.0",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/bun": "^1.5.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/topojson-client": "^3.1.5",
+    "cf": "1.2.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
