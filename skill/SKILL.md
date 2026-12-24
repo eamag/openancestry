@@ -225,6 +225,13 @@ Tell the person that the Internet Archive shows the uploader's e-mail address pu
 
 ### Uploading
 
+The Internet Archive refuses uploads that look like spam, and a new account that sends many files by script can look like that. So start small:
+
+- **First upload on an account:** one book only. Best is that the person uploads it themselves in the browser at https://archive.org/upload, with the name and details you prepare.
+- **One book at a time.** Go on with the next only when the last one is there and checked (step 4). Never start a script that runs through all books without looking at the answers.
+- **Describe it like a librarian:** what the book is, place, years, archive and number, who made the scans and who allowed the copy, in full sentences and in the language of the book or English.
+- **If the answer says "appears to be spam", stop all uploads at once.** Don't retry, rename the upload or use another account: that can get the account locked. Write a message for the person to send to info@archive.org from the address of their account, with the whole error text, what the scans are, how many, and who gave permission. Go on after the reply. Publishing records here doesn't have to wait for it.
+
 1. Settle the book's name (see "Naming a book") and publish the document record first. The name of an upload can't be changed later. The answer holds its ID, for example `dcghap7feno`.
 2. Look whether it is there already: `ia search 'openancestry-<document ID>'`.
 3. Upload. The name and the subject are always the same, so that everything can be found again:
@@ -234,7 +241,7 @@ ia upload openancestry-<document ID> book.pdf \
   -m mediatype:texts -m subject:openancestry -m subject:genealogy \
   -m "title:<title, place, years>" -m "source:<where the scan was>" \
   -m "rights:<licence, or who gave permission and when>" \
-  -m "description:<archive and reference>"
+  -m "description:<what it is, archive and reference, who made the scans>"
 ```
 
 4. Check it: `ia list -l openancestry-<document ID>` shows the file, its size matches yours (`ia metadata` has size and MD5), and it opens at `https://archive.org/details/openancestry-<document ID>`. New uploads can take some minutes.
