@@ -131,11 +131,22 @@ const out = join(root, "local/load.sql");
 async function send() {
   if (!sql.length) return;
   await Bun.write(out, sql.join("\n") + "\n");
-  wrangler("--file", out);
+  // A remote import can fail while wrangler waits for it, so it is tried again.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      wrangler("--file", out);
+      break;
+    } catch (e) {
+      if (attempt === 3) throw e;
+      await Bun.sleep(20_000);
+    }
+  }
   sql = [];
   size = 0;
 }
 const now = Date.now();
+
+const batch = where[0] === "--remote" ? 8_000_000 : 30_000_000;
 
 for (const { record: original, at } of records) {
   let record = original;
@@ -277,7 +288,7 @@ for (const { record: original, at } of records) {
     sql.push(line);
     size += line.length;
   }
-  if (size > 30_000_000 || sql.length > 10_000) await send();
+  if (size > batch || sql.length > 10_000) await send();
 }
 
 sql.push(
