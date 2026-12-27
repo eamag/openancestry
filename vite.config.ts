@@ -9,4 +9,6 @@ export default defineConfig({
     sveltekit({ adapter: adapter(), csrf: { trustedOrigins: ["*"] } }),
   ],
   server: { host: "127.0.0.1" },
+  // maplibre-gl and world-atlas/countries-50m.json are dynamically imported in Map.svelte.
+  build: { chunkSizeWarningLimit: 1100 },
 });

@@ -132,6 +132,7 @@
           {:else}
             <a
               href={pageUrl(d.id, p)}
+              rel="nofollow"
               aria-label={t("doc.pageUnread", { page: p })}>{p}</a
             >
           {/if}

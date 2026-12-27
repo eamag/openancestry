@@ -34,7 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261217.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@sveltejs/adapter-cloudflare": "^10.1.0",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/ts-content-mapper": "^0.2.2",
