@@ -36,6 +36,9 @@
 
 <h2>{t("download.now")}</h2>
 <p>
+  {t("download.import")} <a href="/import">{t("nav.import")}</a>.
+</p>
+<p>
   {t("download.api")} <a href="/agent.md" data-sveltekit-reload>/agent.md</a>
 </p>
 <Prompt label={t("copy.agent")} text={agentPrompt(t("prompt.export"))} />

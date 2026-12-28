@@ -16,7 +16,7 @@
     ><img src="/favicon.svg" alt="" width="28" height="28" />{PUBLIC_NAME}</a
   >
   <nav aria-label={t("nav.label")}>
-    {#each [["/people", t("nav.people")], ["/search", t("nav.search")], ["/map", t("nav.map")], ["/sources", t("nav.sources")], ["/download", t("nav.download")], ["/about", t("nav.about")]] as [href, label] (href)}
+    {#each [["/people", t("nav.people")], ["/search", t("nav.search")], ["/map", t("nav.map")], ["/sources", t("nav.sources")], ["/import", t("nav.import")], ["/download", t("nav.download")], ["/about", t("nav.about")]] as [href, label] (href)}
       <a {href} aria-current={page.url.pathname === href ? "page" : undefined}
         >{label}</a
       >
