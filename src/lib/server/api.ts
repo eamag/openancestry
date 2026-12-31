@@ -3675,6 +3675,10 @@ async function makeRecent(db: D1Database) {
         places: [...places.values()].slice(0, 3),
         morePlaces: Math.max(places.size - 3, 0),
         person: people.get(r.author),
+        author:
+          typeof r.author === "string" && r.author.startsWith("did:")
+            ? r.author
+            : undefined,
         by: mine
           .filter((x) => x.kind !== "index" && x.name !== people.get(r.author))
           .map((x) => text(x.name, 60)),

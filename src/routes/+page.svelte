@@ -31,6 +31,9 @@
     </ul>
     <h2>{t("home.stop")}</h2>
     <Prompt label={t("home.line")} text={agentPrompt(t("prompt.everything"))} />
+    <p class="soft">
+      {t("home.atprotoNote")} <a href="#open">{t("open.title")}</a>
+    </p>
     <h2>{t("home.look")}</h2>
     <PeopleSearch />
     <p class="soft">
@@ -66,7 +69,8 @@
       <h3>{t("open.accountTitle")}</h3>
       <p>{t("open.account")}</p>
       <a href="https://atproto.com" rel="external noreferrer">AT Protocol</a> ·
-      <a href="https://bsky.app" rel="external noreferrer">Bluesky</a>
+      <a href="https://bsky.app" rel="external noreferrer">Bluesky</a> ·
+      <a href="/records.md" data-sveltekit-reload>{t("open.lexicons")}</a>
     </li>
     <li>
       <h3>{t("open.archiveTitle")}</h3>
@@ -114,6 +118,12 @@
           ]
             .filter(Boolean)
             .join(" · ")}
+          {#if run.author}
+            · <a
+              href="https://pdsls.dev/at/{encodeURIComponent(run.author)}"
+              rel="external noreferrer">{t("home.repo")}</a
+            >
+          {/if}
         </div>
       </li>
     {:else}
