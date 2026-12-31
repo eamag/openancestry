@@ -43,7 +43,7 @@ Each person in each entry is one row. Every name gets a few keys: its Latin form
 
 Entries and people are numbered inside their record (record number * 65,536 + position), so no extra index is needed. Totals, the map and the largest trees are kept in `snapshots`. One person takes about 410 bytes, so one D1 database (10 GB) holds about 24 million.
 
-Pages and searches are kept at the edge for 5 to 10 minutes for visitors who are not signed in (`src/lib/server/cache.ts`).
+Record and person pages are kept at the edge for an hour, and other pages and searches for 5 to 10 minutes, for visitors who are not signed in (`src/lib/server/cache.ts`).
 
 ## Deploying your own
 

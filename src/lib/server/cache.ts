@@ -12,7 +12,9 @@ const KEEP: [RegExp, number, number][] = [
     600,
     21_600,
   ],
-  [/^\/search$|^\/(p|d|run)\/|^\/api\/(search|open)$/, 300, 0],
+  // Crawlers walk the record pages, so these are kept longer.
+  [/^\/(p|d)\//, 3600, 0],
+  [/^\/search$|^\/run\/|^\/api\/(search|open)$/, 300, 0],
 ];
 
 // When someone was last hidden or removed. It is part of the key, so old answers that may still name them

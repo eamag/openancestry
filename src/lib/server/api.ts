@@ -1600,7 +1600,11 @@ const wantsComments = (input: Input) =>
   input.comments === "true" ||
   input.comments === "1";
 
-export async function open(db: D1Database, input: Input) {
+/**
+ * A page comes 20 entries of each reading at a time. The website gives `together` instead:
+ * that many entries in all, each with every reading of it.
+ */
+export async function open(db: D1Database, input: Input, together?: number) {
   const target = str(input.id, 2000);
   if (!target)
     throw new ApiError(
@@ -1611,7 +1615,7 @@ export async function open(db: D1Database, input: Input) {
   if (!a) throw new ApiError("That is not an ID or address. See /records.md.");
   if (a.role) return openPerson(db, target, input);
   if (a.page !== undefined)
-    return openPage(db, a.docId, a.page, a.entry, input);
+    return openPage(db, a.docId, a.page, a.entry, input, together);
   return openDocument(db, a.docId, input);
 }
 
@@ -1727,7 +1731,9 @@ async function openPage(
   page: number,
   entryKey: string | undefined,
   input: Input,
+  together?: number,
 ) {
+  const show = together ?? 20;
   const offset = Math.max(int(input.offset, "offset") ?? 0, 0);
   const ekey =
     entryKey === undefined ? undefined : `${doc}/${page}/${entryKey}`;
@@ -1741,19 +1747,41 @@ async function openPage(
     db,
     readings.map((r) => r.author),
   );
-  // Only the entries that will be shown.
-  const mentions = await mentionsBy(
+  // Parsed once: a page of an index can hold thousands of entries.
+  const parsed = readings.map((r) => {
+    const reading = JSON.parse(r.json) as ReadingRecord;
+    const entries = reading.entries.map((e) => ({
+      e,
+      key: mentionAddress(doc, page, e.id, "x").slice(0, -2),
+    }));
+    return { row: r, reading, entries };
+  });
+  const claims = await claimsFor(
     db,
-    "ekey",
-    readings.flatMap((r) => {
-      const keys = (JSON.parse(r.json) as ReadingRecord).entries.map((e) =>
-        mentionAddress(doc, page, e.id, "x").slice(0, -2),
-      );
-      return ekey
-        ? keys.filter((k) => k === ekey)
-        : keys.slice(offset, offset + 20);
-    }),
+    readings.map((r) => `rec|${r.uri}`),
   );
+  const live = parsed
+    .filter((p) => !claimState(claims, [`rec|${p.row.uri}`]).rejected)
+    .map((p) => ({
+      ...p,
+      matching: ekey ? p.entries.filter((x) => x.key === ekey) : p.entries,
+    }));
+  // Only the entries that will be shown.
+  const allKeys = [
+    ...new Set(live.flatMap((r) => r.matching.map((x) => x.key))),
+  ];
+  const chosen = new Set(allKeys.slice(offset, offset + show));
+  const shown = live.map((r) => ({
+    ...r,
+    shown: together
+      ? r.matching.filter((x) => chosen.has(x.key))
+      : r.matching.slice(offset, offset + show),
+  }));
+  const total = together
+    ? allKeys.length
+    : Math.max(0, ...live.map((r) => r.matching.length));
+  const keys = [...new Set(shown.flatMap((r) => r.shown.map((x) => x.key)))];
+  const mentions = await mentionsBy(db, "ekey", keys);
   const { kept, rejected } = await judge(db, mentions);
   const gone = new Map(
     rejected.map((r) => [
@@ -1762,41 +1790,22 @@ async function openPage(
     ]),
   );
   const rejectedAt = new Set<string>(rejected.map((r) => r.address));
-  const claims = await claimsFor(
-    db,
-    readings.map((r) => `rec|${r.uri}`),
-  );
   const pageId = `${doc}/${page}`;
   const entryClaims = await claimsFor(db, [
     `${pageId}|*`,
     `${doc}|*`,
-    ...readings.flatMap((r) =>
-      (JSON.parse(r.json) as ReadingRecord).entries.map(
-        (e) => mentionAddress(doc, page, e.id, "x").slice(0, -2) + "|*",
-      ),
-    ),
+    ...keys.map((k) => `${k}|*`),
   ]);
   const addresses = new Set<string>();
-  let total = 0;
-  const out = readings
-    .filter((r) => !claimState(claims, [`rec|${r.uri}`]).rejected)
-    .map((r) => {
-      const reading = JSON.parse(r.json) as ReadingRecord;
-      let entries = reading.entries.filter(
-        (e) => !ekey || mentionAddress(doc, page, e.id, "x") === `${ekey}/x`,
+  const out = shown
+    .map(({ row: r, reading, entries: every, shown: some }) => {
+      const entries = some.map(({ e, key }) =>
+        e.text &&
+        claimState(entryClaims, [`${key}|*`, `${pageId}|*`, `${doc}|*`])
+          .rejected
+          ? { ...e, text: undefined }
+          : e,
       );
-      total = Math.max(total, entries.length);
-      const textKeys = (e: { id: string }) => {
-        const k = mentionAddress(doc, page, e.id, "x").slice(0, -2);
-        return [`${k}|*`, `${pageId}|*`, `${doc}|*`];
-      };
-      entries = entries
-        .slice(offset, offset + 20)
-        .map((e) =>
-          e.text && claimState(entryClaims, textKeys(e)).rejected
-            ? { ...e, text: undefined }
-            : e,
-        );
       return {
         id: r.uri,
         publishedBy: writers.get(r.author),
@@ -1804,6 +1813,8 @@ async function openPage(
         complete: reading.complete,
         note: reading.note,
         image: reading.image,
+        // A reading can have entries, but none among those shown.
+        ...(together && { empty: !every.length }),
         entries: entries.map((e) => ({
           ...e,
           people: e.people?.map((p) => {
@@ -1848,9 +1859,9 @@ async function openPage(
     },
     readings: out,
     status,
-    ...(total > offset + 20 && {
-      nextOffset: offset + 20,
-      more: `${total - offset - 20} more entries. Add offset=${offset + 20}, or open ${pageId}/<entry>.`,
+    ...(total > offset + show && {
+      nextOffset: offset + show,
+      more: `${total - offset - show} more entries. Add offset=${offset + show}, or open ${pageId}/<entry>.`,
     }),
     history: history(verdicts),
     ...(wantsComments(input) && {

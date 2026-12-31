@@ -27,7 +27,7 @@ const PERSON: [string, (p: any) => string | undefined][] = [
   ["residence", (p) => p.residence?.name],
   ["status", (p) => p.status],
 ];
-// Entries shown at once. open() gives 20, which is short for a printed list.
+// Entries shown at once. Agents get 20 of each reading, which is short for a printed list.
 const AT_ONCE = 60;
 
 const ENTRY: [string, (e: any) => string | undefined][] = [
@@ -46,20 +46,11 @@ export const load: PageServerLoad = async ({ params, url }) => {
   let data: any = null;
   try {
     const target = only ? `${id}/${only}` : id;
-    data = await api.open(env.DB, { id: target, offset, comments: true });
-    while (data.nextOffset && data.nextOffset < offset + AT_ONCE) {
-      const more: any = await api.open(env.DB, {
-        id: target,
-        offset: data.nextOffset,
-      });
-      // The same readings, with their next entries.
-      for (const r of data.readings)
-        r.entries.push(
-          ...(more.readings.find((x: any) => x.id === r.id)?.entries ?? []),
-        );
-      Object.assign(data.status, more.status);
-      data.nextOffset = more.nextOffset;
-    }
+    data = await api.open(
+      env.DB,
+      { id: target, offset, comments: true },
+      AT_ONCE,
+    );
   } catch (e) {
     if (!(e instanceof api.ApiError)) throw e;
     if (!document) error(e.status === 404 ? 404 : e.status, e.message);
@@ -99,7 +90,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
       complete: r.complete,
       image: r.image,
       note: r.note,
-      empty: !r.entries.length,
+      empty: r.empty,
     });
     for (const entry of r.entries) {
       const key = entryKey(entry.id);

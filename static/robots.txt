@@ -7,11 +7,20 @@ User-agent: Bingbot
 User-agent: YandexBot
 User-agent: DuckDuckBot
 User-agent: Applebot
+User-agent: ExaSearchBot
 Disallow: /search
 Disallow: /run/
 Disallow: /connect
 Disallow: /account
 Disallow: /api/search
 Disallow: /api/open
+
+# Bulk crawlers that fetch far more than anyone reads. Agents working for a person are welcome.
+User-agent: Reflectionbot
+Disallow: /d/
+Disallow: /p/
+Disallow: /search
+Disallow: /people
+Disallow: /api/
 
 Sitemap: https://openancestry.org/sitemap.xml
