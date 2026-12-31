@@ -1600,11 +1600,8 @@ const wantsComments = (input: Input) =>
   input.comments === "true" ||
   input.comments === "1";
 
-/**
- * A page comes 20 entries of each reading at a time. The website gives `together` instead:
- * that many entries in all, each with every reading of it.
- */
-export async function open(db: D1Database, input: Input, together?: number) {
+/** A page comes `show` entries at a time, each with every reading of it. Only the website asks for more than 20. */
+export async function open(db: D1Database, input: Input, show = 20) {
   const target = str(input.id, 2000);
   if (!target)
     throw new ApiError(
@@ -1615,7 +1612,7 @@ export async function open(db: D1Database, input: Input, together?: number) {
   if (!a) throw new ApiError("That is not an ID or address. See /records.md.");
   if (a.role) return openPerson(db, target, input);
   if (a.page !== undefined)
-    return openPage(db, a.docId, a.page, a.entry, input, together);
+    return openPage(db, a.docId, a.page, a.entry, input, show);
   return openDocument(db, a.docId, input);
 }
 
@@ -1731,55 +1728,99 @@ async function openPage(
   page: number,
   entryKey: string | undefined,
   input: Input,
-  together?: number,
+  show = 20,
 ) {
-  const show = together ?? 20;
   const offset = Math.max(int(input.offset, "offset") ?? 0, 0);
   const ekey =
     entryKey === undefined ? undefined : `${doc}/${page}/${entryKey}`;
-  const readings = await all(
+  // A page of an index can have hundreds of readings and thousands of entries, so the database picks
+  // the entries to show, and only the readings that hold them are loaded.
+  const every = await all(
     db,
-    `SELECT uri, json, author FROM records WHERE doc = ?1 AND page = ?2 AND type = 'reading' AND undone = 0 AND removed = 0 ORDER BY added_at LIMIT 20`,
+    `SELECT id, uri, reader_kind, reader, json_array_length(json, '$.entries') AS size FROM records
+     WHERE doc = ?1 AND page = ?2 AND type = 'reading' AND undone = 0 AND removed = 0 ORDER BY added_at, id`,
     doc,
     page,
+  );
+  const claims = await claimsFor(
+    db,
+    every.map((r) => `rec|${r.uri}`),
+  );
+  const live = every.filter(
+    (r) => !claimState(claims, [`rec|${r.uri}`]).rejected,
+  );
+  const ids = JSON.stringify(live.map((r) => r.id));
+  const entryId = `j.value ->> '$.id'`;
+  const from = `FROM json_each(?1) w CROSS JOIN records r ON r.id = w.value, json_each(r.json, '$.entries') j`;
+  let total = 0;
+  const holding = new Set<number>();
+  const chosen = new Set<string>();
+  // One index copied in pieces: no entry is in two of them, so their sizes are enough to find the page.
+  const parts = new Map<string, [number, number]>();
+  const pieces = live.every(
+    (r) => r.reader_kind === "index" && r.reader === live[0]!.reader,
+  );
+  if (!ekey && pieces) {
+    for (const r of live) {
+      const lo = Math.max(offset - total, 0);
+      const hi = Math.min(offset + show - total, r.size);
+      if (lo < hi) {
+        holding.add(r.id);
+        parts.set(r.uri, [lo, hi]);
+      }
+      total += r.size;
+    }
+  } else if (ekey) {
+    // The index finds the entry; the comparison catches entries it has no row for.
+    const rows = await all(
+      db,
+      `SELECT r.id AS id ${from}
+       WHERE r.id IN (SELECT e.eid / ${SLOTS} FROM entries e WHERE e.k = ?2)
+          OR replace(replace(lower(trim(${entryId})), ' ', '-'), '/', '-') = ?3`,
+      ids,
+      entryHash(ekey),
+      entryKey!,
+    );
+    for (const r of rows) holding.add(r.id);
+    chosen.add(ekey);
+  } else {
+    const rows = await all(
+      db,
+      `SELECT ${entryId} AS entry, group_concat(r.id) AS readings, COUNT(*) OVER () AS total ${from}
+       GROUP BY lower(${entryId}) ORDER BY MIN(w.key * ${SLOTS} + j.key) LIMIT ?2 OFFSET ?3`,
+      ids,
+      show,
+      offset,
+    );
+    for (const r of rows) {
+      total = r.total;
+      chosen.add(mentionAddress(doc, page, r.entry, "x").slice(0, -2));
+      for (const id of String(r.readings).split(",")) holding.add(Number(id));
+    }
+  }
+  // Readings that found nothing on the page say so with a note.
+  if (!ekey)
+    for (const r of live.filter((r) => !r.size).slice(0, 20)) holding.add(r.id);
+  const readings = await all(
+    db,
+    `SELECT uri, json, author FROM records WHERE id IN (SELECT value FROM json_each(?1)) ORDER BY added_at, id LIMIT 100`,
+    JSON.stringify([...holding]),
   );
   const writers = await handles(
     db,
     readings.map((r) => r.author),
   );
-  // Parsed once: a page of an index can hold thousands of entries.
-  const parsed = readings.map((r) => {
+  const shown = readings.map((r) => {
     const reading = JSON.parse(r.json) as ReadingRecord;
-    const entries = reading.entries.map((e) => ({
-      e,
-      key: mentionAddress(doc, page, e.id, "x").slice(0, -2),
-    }));
-    return { row: r, reading, entries };
+    const part = parts.get(r.uri);
+    const entries = (part ? reading.entries.slice(...part) : reading.entries)
+      .map((e) => ({
+        e,
+        key: mentionAddress(doc, page, e.id, "x").slice(0, -2),
+      }))
+      .filter((x) => part || chosen.has(x.key));
+    return { row: r, reading, shown: entries };
   });
-  const claims = await claimsFor(
-    db,
-    readings.map((r) => `rec|${r.uri}`),
-  );
-  const live = parsed
-    .filter((p) => !claimState(claims, [`rec|${p.row.uri}`]).rejected)
-    .map((p) => ({
-      ...p,
-      matching: ekey ? p.entries.filter((x) => x.key === ekey) : p.entries,
-    }));
-  // Only the entries that will be shown.
-  const allKeys = [
-    ...new Set(live.flatMap((r) => r.matching.map((x) => x.key))),
-  ];
-  const chosen = new Set(allKeys.slice(offset, offset + show));
-  const shown = live.map((r) => ({
-    ...r,
-    shown: together
-      ? r.matching.filter((x) => chosen.has(x.key))
-      : r.matching.slice(offset, offset + show),
-  }));
-  const total = together
-    ? allKeys.length
-    : Math.max(0, ...live.map((r) => r.matching.length));
   const keys = [...new Set(shown.flatMap((r) => r.shown.map((x) => x.key)))];
   const mentions = await mentionsBy(db, "ekey", keys);
   const { kept, rejected } = await judge(db, mentions);
@@ -1798,7 +1839,7 @@ async function openPage(
   ]);
   const addresses = new Set<string>();
   const out = shown
-    .map(({ row: r, reading, entries: every, shown: some }) => {
+    .map(({ row: r, reading, shown: some }) => {
       const entries = some.map(({ e, key }) =>
         e.text &&
         claimState(entryClaims, [`${key}|*`, `${pageId}|*`, `${doc}|*`])
@@ -1813,8 +1854,6 @@ async function openPage(
         complete: reading.complete,
         note: reading.note,
         image: reading.image,
-        // A reading can have entries, but none among those shown.
-        ...(together && { empty: !every.length }),
         entries: entries.map((e) => ({
           ...e,
           people: e.people?.map((p) => {

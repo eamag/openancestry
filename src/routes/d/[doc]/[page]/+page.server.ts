@@ -27,7 +27,7 @@ const PERSON: [string, (p: any) => string | undefined][] = [
   ["residence", (p) => p.residence?.name],
   ["status", (p) => p.status],
 ];
-// Entries shown at once. Agents get 20 of each reading, which is short for a printed list.
+// Entries shown at once. Agents get 20, which is short for a printed list.
 const AT_ONCE = 60;
 
 const ENTRY: [string, (e: any) => string | undefined][] = [
@@ -90,7 +90,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
       complete: r.complete,
       image: r.image,
       note: r.note,
-      empty: r.empty,
+      empty: !r.entries.length,
     });
     for (const entry of r.entries) {
       const key = entryKey(entry.id);
